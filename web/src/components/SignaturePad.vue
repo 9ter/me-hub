@@ -61,7 +61,7 @@ defineExpose({ clear })
       ref="canvas"
       :width="W"
       :height="H"
-      class="block w-full touch-none rounded-xl border border-dashed border-slate-300 bg-white"
+      class="block w-full touch-none rounded-xl border border-dashed border-slate-300 bg-paper"
       aria-label="ช่องวาดลายเซ็นด้วยเมาส์หรือนิ้ว"
       @pointerdown="start"
       @pointermove="move"

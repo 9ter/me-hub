@@ -1,9 +1,13 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, watchEffect } from 'vue'
 import { useRoute } from 'vue-router'
-import logo from './assets/logo.png'
+import AppLogo from './components/AppLogo.vue'
+import ThemeToggle from './components/ThemeToggle.vue'
+import { forceLight } from './theme'
 
 const route = useRoute()
+// หน้าพิมพ์เป็นกระดาษ — ธีมสว่างเสมอ
+watchEffect(() => (forceLight.value = route.matched.some((r) => r.meta.paper)))
 // หน้า admin / หน้าพิมพ์ มี layout ของตัวเอง
 const bare = computed(() => route.matched.some((r) => r.meta.admin) || route.name === 'login')
 </script>
@@ -11,18 +15,16 @@ const bare = computed(() => route.matched.some((r) => r.meta.admin) || route.nam
 <template>
   <RouterView v-if="bare" />
   <div v-else class="min-h-dvh">
-    <header class="border-b border-slate-200 bg-white">
+    <header class="border-b border-slate-200 bg-surface">
       <div class="mx-auto flex max-w-3xl items-center justify-between gap-3 px-4 py-3">
-        <RouterLink to="/" class="flex items-center gap-3">
-          <img :src="logo" alt="" class="h-9 w-auto" />
-          <div class="min-w-0 leading-tight">
-            <div class="font-bold text-brand-800">Me Hub</div>
-            <div class="truncate text-xs text-slate-500">ฝ่ายวิศวกรรมซ่อมบำรุง</div>
-          </div>
+        <RouterLink to="/" class="flex min-w-0 items-center gap-3">
+          <AppLogo class="h-11 w-auto shrink-0" />
+          <span class="hidden truncate border-l border-slate-200 pl-3 text-xs text-slate-500 sm:block">ฝ่ายวิศวกรรมซ่อมบำรุง</span>
         </RouterLink>
         <nav class="flex shrink-0 gap-1 text-sm whitespace-nowrap">
           <RouterLink to="/request" class="btn-ghost btn-sm">แจ้งซ่อม</RouterLink>
           <RouterLink to="/track" class="btn-ghost btn-sm">ติดตาม</RouterLink>
+          <ThemeToggle />
         </nav>
       </div>
     </header>

@@ -4,7 +4,7 @@ import { useRoute } from 'vue-router'
 import { api, type Machine } from '@/api'
 import { loadMeta } from '@/store'
 import { machineUrl, qrDataUrl } from '@/qr'
-import logo from '@/assets/logo.png'
+import logo from '@/assets/mehub-logo.png'
 
 /** พิมพ์สติกเกอร์ QR ติดเครื่องจักร (A4 แบ่ง 3 คอลัมน์) */
 const route = useRoute()
@@ -35,7 +35,7 @@ const print = () => window.print()
 </script>
 
 <template>
-  <div class="min-h-dvh bg-slate-200 py-6 print:bg-white print:py-0">
+  <div class="min-h-dvh bg-slate-200 py-6 print:bg-paper print:py-0">
     <div class="no-print mx-auto mb-4 flex max-w-[210mm] items-center justify-between px-2">
       <span class="text-sm text-slate-600">{{ items.length }} สติกเกอร์ · A4 แนวตั้ง</span>
       <button class="btn-primary" :disabled="!items.length" @click="print">พิมพ์</button>
@@ -43,7 +43,7 @@ const print = () => window.print()
     <div v-if="loading" class="text-center text-slate-500">กำลังสร้าง QR…</div>
     <div v-else-if="error" class="mx-auto max-w-md rounded-xl bg-red-50 p-4 text-red-700">{{ error }}</div>
     <div v-else-if="!items.length" class="text-center text-slate-500">ไม่มีเครื่องจักรที่เลือก</div>
-    <div v-else class="sheet mx-auto bg-white shadow-lg print:shadow-none">
+    <div v-else class="sheet mx-auto bg-paper shadow-lg print:shadow-none">
       <div v-for="m in items" :key="m.id" class="sticker">
         <div class="flex items-center justify-between">
           <img :src="logo" alt="" class="h-6 w-auto" />

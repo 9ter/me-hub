@@ -158,7 +158,7 @@ async function submit() {
       <h2 class="section-title !mb-0">ลายเซ็น</h2>
       <div v-if="view.saved_signature" class="grid gap-2 sm:grid-cols-2">
         <label class="choice items-center"><input v-model="form.use_saved_signature" type="radio" :value="true" />
-          <span>ใช้ลายเซ็นที่บันทึกไว้<img :src="view.saved_signature" alt="ลายเซ็นที่บันทึกไว้" class="mt-1 h-12 rounded border border-slate-200 bg-white" /></span></label>
+          <span>ใช้ลายเซ็นที่บันทึกไว้<img :src="view.saved_signature" alt="ลายเซ็นที่บันทึกไว้" class="mt-1 h-12 rounded border border-slate-200 bg-paper" /></span></label>
         <label class="choice items-center"><input v-model="form.use_saved_signature" type="radio" :value="false" />วาดลายเซ็นใหม่</label>
       </div>
       <template v-if="!form.use_saved_signature">

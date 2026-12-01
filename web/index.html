@@ -3,8 +3,17 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#c2410c" />
-    <link rel="icon" href="/src/assets/logo.png" type="image/png" />
+    <meta name="theme-color" content="#8f0a20" />
+    <link rel="icon" href="/src/assets/mehub-icon.png" type="image/png" />
+    <link rel="apple-touch-icon" href="/src/assets/mehub-icon.png" />
+    <script>
+      // ใส่ธีมมืดก่อนแอปโหลด (กันจอกระพริบ) — ค่าเดียวกับ src/theme.ts
+      try {
+        var t = localStorage.getItem('mehub.theme')
+        var print = /\/(print|machines\/qr)/.test(location.pathname)
+        if (!print && (t === 'dark' || (t !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches))) document.documentElement.classList.add('dark')
+      } catch (e) {}
+    </script>
     <title>Me Hub — แจ้งซ่อม</title>
   </head>
   <body>

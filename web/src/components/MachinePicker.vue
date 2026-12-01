@@ -77,7 +77,7 @@ function key(e: KeyboardEvent) {
       @blur="blur"
       @keydown="key"
     />
-    <div v-if="open && results.length" class="absolute inset-x-0 top-full z-20 mt-1 max-h-72 overflow-y-auto rounded-xl border border-slate-200 bg-white shadow-lg">
+    <div v-if="open && results.length" class="absolute inset-x-0 top-full z-20 mt-1 max-h-72 overflow-y-auto rounded-xl border border-slate-200 bg-surface shadow-lg">
       <div class="px-4 pt-2 pb-1 text-xs text-slate-400">เลือกจากทะเบียน หรือพิมพ์ชื่อเองต่อได้เลย</div>
       <button
         v-for="(m, i) in results"

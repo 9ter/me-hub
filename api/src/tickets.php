@@ -317,6 +317,7 @@ function ticket_delete(int $id, array $admin): array
 {
     $t = ticket_row($id, false);
     db()->prepare('UPDATE tickets SET deleted_at = NOW(), deleted_by = ? WHERE id = ?')->execute([$admin['id'], $id]);
+    db()->prepare("UPDATE sign_requests SET status = 'cancelled', token_hash = NULL WHERE status = 'pending' AND ticket_id = ?")->execute([$id]);
     add_log($id, $admin['id'], null, null, 'ลบใบแจ้งซ่อม ' . $t['ticket_no']);
     return ['ok' => true];
 }
@@ -327,6 +328,54 @@ function ticket_restore(int $id, array $admin): array
     db()->prepare('UPDATE tickets SET deleted_at = NULL, deleted_by = NULL WHERE id = ?')->execute([$id]);
     add_log($id, $admin['id'], null, null, 'กู้คืนใบแจ้งซ่อม');
     return ticket_admin($id);
+}
+
+/**
+ * จัดการหลายใบพร้อมกันจากหน้ารายการ
+ * delete = ย้ายไปถังขยะ (กู้คืนได้), restore = กู้คืน, purge = ลบถาวร (เฉพาะใบที่อยู่ในถังขยะแล้ว — ลบรูปแนบ ลายเซ็น และประวัติด้วย)
+ */
+function ticket_bulk(string $action, array $body, array $admin): array
+{
+    $in = new Input($body);
+    $ids = array_values(array_unique(array_filter(array_map('intval', is_array($body['ids'] ?? null) ? $body['ids'] : []), fn($v) => $v > 0)));
+    if (!$ids) $in->error('ids', 'กรุณาเลือกใบแจ้งซ่อม');
+    if (count($ids) > 500) $in->error('ids', 'เลือกได้ครั้งละไม่เกิน 500 ใบ');
+    $in->check();
+    $place = implode(',', array_fill(0, count($ids), '?'));
+    $pdo = db();
+    $pdo->beginTransaction();
+    try {
+        $where = ['delete' => 'deleted_at IS NULL', 'restore' => 'deleted_at IS NOT NULL', 'purge' => 'deleted_at IS NOT NULL'][$action];
+        $stmt = $pdo->prepare("SELECT id, ticket_no, photo_path FROM tickets WHERE id IN ($place) AND $where FOR UPDATE");
+        $stmt->execute($ids);
+        $rows = $stmt->fetchAll();
+        $found = array_map(fn($r) => (int)$r['id'], $rows);
+        if ($found) {
+            $in2 = implode(',', array_fill(0, count($found), '?'));
+            if ($action === 'delete') {
+                $pdo->prepare("UPDATE tickets SET deleted_at = NOW(), deleted_by = ? WHERE id IN ($in2)")->execute([$admin['id'], ...$found]);
+                // ลิงก์ขอลายเซ็นที่ค้างอยู่ใช้ไม่ได้อีก
+                $pdo->prepare("UPDATE sign_requests SET status = 'cancelled', token_hash = NULL WHERE status = 'pending' AND ticket_id IN ($in2)")->execute($found);
+                foreach ($rows as $r) add_log((int)$r['id'], $admin['id'], null, null, 'ลบใบแจ้งซ่อม ' . $r['ticket_no']);
+            } elseif ($action === 'restore') {
+                $pdo->prepare("UPDATE tickets SET deleted_at = NULL, deleted_by = NULL WHERE id IN ($in2)")->execute($found);
+                foreach ($rows as $r) add_log((int)$r['id'], $admin['id'], null, null, 'กู้คืนใบแจ้งซ่อม');
+            } else {
+                $pdo->prepare("DELETE FROM sign_requests WHERE ticket_id IN ($in2)")->execute($found);
+                $pdo->prepare("DELETE FROM ticket_logs WHERE ticket_id IN ($in2)")->execute($found);
+                $pdo->prepare("DELETE FROM tickets WHERE id IN ($in2)")->execute($found);
+                error_log('[me-hub] admin ' . $admin['id'] . ' purged tickets: ' . implode(',', array_column($rows, 'ticket_no')));
+            }
+        }
+        $pdo->commit();
+    } catch (Throwable $e) {
+        $pdo->rollBack();
+        throw $e;
+    }
+    if ($action === 'purge') {
+        foreach ($rows as $r) delete_upload($r['photo_path']); // ลบไฟล์หลัง commit สำเร็จ
+    }
+    return ['ok' => true, 'count' => count($rows)];
 }
 
 function ticket_photo(int $id): never

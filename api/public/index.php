@@ -63,6 +63,10 @@ $r->get('/admin/pending-count', function () {
 $r->get('/admin/tickets', function () { require_admin(); return ticket_list($_GET); });
 $r->get('/admin/tickets/export', function () { require_admin(); ticket_export_csv($_GET); });
 $r->post('/admin/tickets', fn() => create_ticket(request_body(), $_FILES['photo'] ?? null, require_admin()));
+$r->post('/admin/tickets/bulk/{code}', function (string $action) {
+    in_array($action, ['delete', 'restore', 'purge'], true) || fail('ไม่พบคำสั่งนี้', 404);
+    return ticket_bulk($action, request_body(), require_admin());
+});
 $r->get('/admin/tickets/{id}', function (int $id) { require_admin(); return ticket_admin($id); });
 $r->patch('/admin/tickets/{id}', fn(int $id) => update_ticket($id, request_body(), require_admin()));
 $r->delete('/admin/tickets/{id}', fn(int $id) => ticket_delete($id, require_admin()));

@@ -67,7 +67,7 @@ function key(ev: KeyboardEvent) {
       @keydown="key"
     />
     <span class="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-xs text-slate-400">▾</span>
-    <div v-if="open" class="absolute inset-x-0 top-full z-30 mt-1 max-h-72 overflow-y-auto rounded-xl border border-slate-200 bg-white shadow-lg" role="listbox">
+    <div v-if="open" class="absolute inset-x-0 top-full z-30 mt-1 max-h-72 overflow-y-auto rounded-xl border border-slate-200 bg-surface shadow-lg" role="listbox">
       <div v-if="!employees.length" class="px-4 py-3 text-sm text-slate-500">ยังไม่มีรายชื่อพนักงาน — เพิ่มได้ที่เมนู “พนักงาน”</div>
       <div v-else-if="!results.length" class="px-4 py-3 text-sm text-slate-500">ไม่พบพนักงาน</div>
       <button

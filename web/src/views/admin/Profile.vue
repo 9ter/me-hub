@@ -61,7 +61,7 @@ async function changePassword() {
       <div>
         <label class="label">ลายเซ็น — ใช้พิมพ์ลงช่องที่กด “ลงนามโดยฉัน”</label>
         <div v-if="current && !redraw" class="flex items-center gap-4">
-          <img :src="current" alt="ลายเซ็นปัจจุบัน" class="h-20 rounded-lg border border-slate-200 bg-white" />
+          <img :src="current" alt="ลายเซ็นปัจจุบัน" class="h-20 rounded-lg border border-slate-200 bg-paper" />
           <button class="btn-secondary btn-sm" @click="redraw = true">วาดใหม่</button>
           <button class="btn-ghost btn-sm text-red-600" @click="save(null)">ลบลายเซ็น</button>
         </div>

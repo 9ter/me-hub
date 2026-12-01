@@ -50,6 +50,46 @@ watch(
 // คลิกลิงก์จาก dashboard/เมนูขณะอยู่หน้านี้
 watch(() => route.query.status, (s) => { if (str(s) !== f.status) f.status = str(s) })
 
+// ---------- เลือกหลายใบ / ลบ / กู้คืน ----------
+const selected = ref<Set<number>>(new Set())
+const busy = ref(false)
+const inTrash = computed(() => f.deleted === '1')
+const pageIds = computed(() => result.value?.data.map((t) => t.id) ?? [])
+const allChecked = computed(() => pageIds.value.length > 0 && pageIds.value.every((id) => selected.value.has(id)))
+watch(() => [f.deleted, result.value], () => (selected.value = new Set()))
+
+function toggle(id: number) {
+  const s = new Set(selected.value)
+  if (s.has(id)) s.delete(id)
+  else s.add(id)
+  selected.value = s
+}
+function toggleAll() {
+  selected.value = allChecked.value ? new Set() : new Set(pageIds.value)
+}
+
+const ACTIONS = {
+  delete: { label: 'ลบ', ask: (n: string) => `ลบใบแจ้งซ่อม ${n}?\n(ย้ายไปที่ “ดูรายการที่ลบแล้ว” กู้คืนได้ — คำขอลายเซ็นที่ค้างอยู่จะถูกยกเลิก)` },
+  restore: { label: 'กู้คืน', ask: (n: string) => `กู้คืนใบแจ้งซ่อม ${n}?` },
+  purge: { label: 'ลบถาวร', ask: (n: string) => `ลบถาวร ${n}?\n\nข้อมูล รูปแนบ ลายเซ็น และประวัติจะถูกลบทั้งหมด กู้คืนไม่ได้` },
+} as const
+
+async function run(action: keyof typeof ACTIONS, ids: number[], what: string) {
+  if (!ids.length || !confirm(ACTIONS[action].ask(what))) return
+  if (action === 'purge' && prompt('พิมพ์คำว่า ลบถาวร เพื่อยืนยัน') !== 'ลบถาวร') return
+  busy.value = true
+  try {
+    await api.post(`/admin/tickets/bulk/${action}`, { ids })
+    await load()
+  } catch (e) {
+    alert((e as Error).message)
+  } finally {
+    busy.value = false
+  }
+}
+const runSelected = (action: keyof typeof ACTIONS) => run(action, [...selected.value], `ที่เลือก ${selected.value.size} ใบ`)
+const runOne = (action: keyof typeof ACTIONS, t: TicketRow) => run(action, [t.id], t.ticket_no)
+
 function reset() {
   Object.assign(f, { q: '', status: '', work_type: '', priority: '', from: '', to: '', deleted: '', page: 1 })
 }
@@ -88,10 +128,25 @@ function reset() {
     </div>
 
     <div v-if="error" class="rounded-xl bg-red-50 p-4 text-red-700">{{ error }}</div>
+    <div v-if="inTrash" class="rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-800">
+      กำลังดูรายการที่ลบแล้ว — กู้คืนได้ หรือ “ลบถาวร” (ลบข้อมูล รูปแนบ ลายเซ็น และประวัติทั้งหมด กู้คืนไม่ได้)
+    </div>
+    <div v-if="selected.size" class="sticky top-2 z-10 flex flex-wrap items-center gap-3 rounded-xl border border-brand-200 bg-brand-50 px-4 py-2.5 text-sm shadow-sm">
+      <span class="font-medium">เลือก {{ selected.size }} ใบ</span>
+      <template v-if="!inTrash">
+        <button class="btn-danger btn-sm" :disabled="busy" @click="runSelected('delete')">ลบที่เลือก</button>
+      </template>
+      <template v-else>
+        <button class="btn-secondary btn-sm" :disabled="busy" @click="runSelected('restore')">กู้คืนที่เลือก</button>
+        <button class="btn-danger btn-sm" :disabled="busy" @click="runSelected('purge')">ลบถาวรที่เลือก</button>
+      </template>
+      <button class="btn-ghost btn-sm ml-auto" @click="selected = new Set()">ยกเลิกการเลือก</button>
+    </div>
     <div class="card overflow-x-auto" :class="{ 'opacity-60': loading }">
       <table class="table">
         <thead>
           <tr>
+            <th class="w-10"><input type="checkbox" class="size-4 accent-brand-700" :checked="allChecked" :disabled="!pageIds.length" aria-label="เลือกทั้งหน้า" @change="toggleAll" /></th>
             <th>เลขที่</th>
             <th>เครื่องจักร</th>
             <th>อาการ / รายละเอียด</th>
@@ -99,10 +154,12 @@ function reset() {
             <th>ช่าง</th>
             <th>แจ้งเมื่อ</th>
             <th>สถานะ</th>
+            <th></th>
           </tr>
         </thead>
         <tbody>
-          <tr v-for="t in result?.data" :key="t.id" class="cursor-pointer" @click="router.push(`/admin/tickets/${t.id}`)">
+          <tr v-for="t in result?.data" :key="t.id" class="cursor-pointer" :class="{ 'bg-brand-50/50': selected.has(t.id) }" @click="router.push(`/admin/tickets/${t.id}`)">
+            <td @click.stop="toggle(t.id)"><input type="checkbox" class="size-4 accent-brand-700" :checked="selected.has(t.id)" :aria-label="`เลือก ${t.ticket_no}`" @click.stop @change="toggle(t.id)" /></td>
             <td class="whitespace-nowrap">
               <RouterLink :to="`/admin/tickets/${t.id}`" class="font-mono font-semibold text-brand-800" @click.stop>{{ t.ticket_no }}</RouterLink>
               <div class="text-xs text-slate-500">
@@ -119,9 +176,16 @@ function reset() {
             <td class="text-sm">{{ t.assigned_technicians || '-' }}</td>
             <td class="whitespace-nowrap text-sm">{{ thaiDateTime(t.created_at) }}</td>
             <td><StatusBadge :status="t.status" /></td>
+            <td class="text-right whitespace-nowrap" @click.stop>
+              <button v-if="!inTrash" class="btn-ghost btn-sm text-red-600" :disabled="busy" @click="runOne('delete', t)">ลบ</button>
+              <template v-else>
+                <button class="btn-ghost btn-sm" :disabled="busy" @click="runOne('restore', t)">กู้คืน</button>
+                <button class="btn-ghost btn-sm text-red-600" :disabled="busy" @click="runOne('purge', t)">ลบถาวร</button>
+              </template>
+            </td>
           </tr>
           <tr v-if="result && !result.data.length">
-            <td colspan="7" class="py-10 text-center text-slate-500">ไม่พบใบแจ้งซ่อม</td>
+            <td colspan="9" class="py-10 text-center text-slate-500">ไม่พบใบแจ้งซ่อม</td>
           </tr>
         </tbody>
       </table>

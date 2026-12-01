@@ -3,7 +3,8 @@ import { reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { api, type Admin } from '@/api'
 import { auth } from '@/store'
-import logo from '@/assets/logo.png'
+import AppLogo from '@/components/AppLogo.vue'
+import ThemeToggle from '@/components/ThemeToggle.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -28,11 +29,12 @@ async function submit() {
 </script>
 
 <template>
-  <div class="flex min-h-dvh items-center justify-center bg-slate-100 p-4">
+  <div class="relative flex min-h-dvh items-center justify-center bg-slate-100 p-4">
+    <ThemeToggle class="absolute top-3 right-3" show-label />
     <form class="card w-full max-w-sm space-y-4 p-6" @submit.prevent="submit">
       <div class="text-center">
-        <img :src="logo" alt="" class="mx-auto h-14 w-auto" />
-        <h1 class="mt-2 text-lg font-bold">Me Hub — เจ้าหน้าที่</h1>
+        <AppLogo class="mx-auto h-20 w-auto" />
+        <h1 class="mt-2 text-lg font-bold">สำหรับเจ้าหน้าที่</h1>
         <p class="text-sm text-slate-500">ระบบแจ้งซ่อม ฝ่ายวิศวกรรมซ่อมบำรุง</p>
       </div>
       <div v-if="error" class="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700">{{ error }}</div>

@@ -40,14 +40,14 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div class="min-h-dvh bg-slate-200 py-6 print:bg-white print:py-0">
+  <div class="min-h-dvh bg-slate-200 py-6 print:bg-paper print:py-0">
     <div class="no-print mx-auto mb-4 flex max-w-[210mm] items-center justify-between gap-3 px-2">
       <button class="btn-secondary" @click="$router.back()">← กลับ</button>
       <div class="text-sm text-slate-600">ตั้งค่าเครื่องพิมพ์: A4 แนวตั้ง, ปิด “ส่วนหัวและท้ายกระดาษ”</div>
       <button class="btn-primary" :disabled="!ready" @click="print">พิมพ์ / บันทึก PDF</button>
     </div>
     <div v-if="error" class="no-print mx-auto max-w-md rounded-xl bg-red-50 p-4 text-red-700">{{ error }}</div>
-    <div v-else-if="ready" class="page mx-auto bg-white shadow-lg print:shadow-none">
+    <div v-else-if="ready" class="page mx-auto bg-paper shadow-lg print:shadow-none">
       <FormPrint :ticket="ticket" :company-name="meta?.company_name" :form-code="meta?.form_code" />
     </div>
   </div>

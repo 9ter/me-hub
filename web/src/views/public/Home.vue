@@ -13,10 +13,10 @@ function track() {
 
 <template>
   <div class="space-y-5">
-    <div class="rounded-2xl bg-gradient-to-br from-brand-700 to-brand-900 p-6 text-white shadow-sm">
+    <div class="rounded-2xl bg-hero p-6 text-white shadow-sm">
       <h1 class="text-2xl font-bold">แจ้งซ่อมเครื่องจักร / งานวิศวกรรม</h1>
-      <p class="mt-1 text-brand-100">ไม่ต้องเข้าสู่ระบบ กรอกข้อมูลแล้วส่งได้ทันที ทีมซ่อมบำรุงจะได้รับเรื่องทันที</p>
-      <RouterLink to="/request" class="btn mt-5 bg-white text-brand-800 hover:bg-brand-50">+ แจ้งซ่อมใหม่</RouterLink>
+      <p class="mt-1 text-[#fbe4e8]">ไม่ต้องเข้าสู่ระบบ กรอกข้อมูลแล้วส่งได้ทันที ทีมซ่อมบำรุงจะได้รับเรื่องทันที</p>
+      <RouterLink to="/request" class="btn mt-5 bg-paper text-[#6f0b1c] hover:bg-[#fce4e8]">+ แจ้งซ่อมใหม่</RouterLink>
     </div>
 
     <div class="card p-5">

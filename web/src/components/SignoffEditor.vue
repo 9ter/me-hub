@@ -109,8 +109,8 @@ const cancel = () => run('cancel', () => api.post<Ticket>(`/admin/sign-requests/
 
     <!-- ลงนามแล้ว -->
     <div v-if="signed" class="flex flex-wrap items-center gap-3">
-      <img v-if="signatureImg" :src="signatureImg" alt="ลายเซ็น" class="h-12 max-w-40 rounded border border-slate-200 bg-white object-contain p-1" />
-      <div class="min-w-0 flex-1 text-sm">
+      <img v-if="signatureImg" :src="signatureImg" alt="ลายเซ็น" class="h-12 max-w-36 rounded border border-slate-200 bg-paper object-contain p-1" />
+      <div class="min-w-36 flex-1 text-sm">
         <div class="font-medium">{{ current?.name }}</div>
         <div class="text-xs text-slate-500">{{ methodLabel }} · {{ thaiDateTime(current?.at) }}</div>
       </div>
@@ -149,11 +149,11 @@ const cancel = () => run('cancel', () => api.post<Ticket>(`/admin/sign-requests/
     </div>
 
     <!-- เซ็นที่หน้านี้ -->
-    <div v-if="selfOpen && !signed" class="mt-3 space-y-2 rounded-lg border border-brand-200 bg-white p-3">
+    <div v-if="selfOpen && !signed" class="mt-3 space-y-2 rounded-lg border border-brand-200 bg-surface p-3">
       <div class="text-sm font-medium">เซ็นในนาม {{ auth.admin?.display_name }}</div>
       <div v-if="accountSignature" class="grid gap-2 sm:grid-cols-2">
         <label class="choice items-center"><input v-model="self.use_account_signature" type="radio" :value="true" />
-          <span>ใช้ลายเซ็นของบัญชีฉัน<img :src="accountSignature" alt="ลายเซ็นของบัญชี" class="mt-1 h-10 rounded border border-slate-200 bg-white" /></span></label>
+          <span>ใช้ลายเซ็นของบัญชีฉัน<img :src="accountSignature" alt="ลายเซ็นของบัญชี" class="mt-1 h-10 rounded border border-slate-200 bg-paper" /></span></label>
         <label class="choice items-center"><input v-model="self.use_account_signature" type="radio" :value="false" />วาดลายเซ็นใหม่</label>
       </div>
       <template v-if="!self.use_account_signature">

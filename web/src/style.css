@@ -6,18 +6,91 @@
 @import '@fontsource/sarabun/400.css';
 @import '@fontsource/sarabun/700.css';
 
+/* ธีมมืดเปิดด้วย class "dark" ที่ <html> (ปุ่มสลับธีม) */
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
   --font-sans: 'Noto Sans Thai', ui-sans-serif, system-ui, sans-serif;
   --font-form: 'Sarabun', 'TH Sarabun New', 'Angsana New', serif;
-  --color-brand-50: #fff7ed;
-  --color-brand-100: #ffedd5;
-  --color-brand-200: #fed7aa;
-  --color-brand-300: #fdba74;
-  --color-brand-500: #f97316;
-  --color-brand-600: #ea580c;
-  --color-brand-700: #c2410c;
-  --color-brand-800: #9a3412;
-  --color-brand-900: #7c2d12;
+  /* แดงเลือดหมู จากโลโก้ ME-HUB (#aa0119 / #4c0112) */
+  --color-brand-50: #fdf2f4;
+  --color-brand-100: #fce4e8;
+  --color-brand-200: #f8c6cf;
+  --color-brand-300: #f095a6;
+  --color-brand-500: #d42a48;
+  --color-brand-600: #aa0119;
+  --color-brand-700: #8f0a20;
+  --color-brand-800: #6f0b1c;
+  --color-brand-900: #4c0112;
+  /* bg-surface = พื้นการ์ด/กล่อง (เปลี่ยนตามธีม), bg-paper = ขาวเสมอ (ช่องวาด/รูปลายเซ็น, กระดาษพิมพ์) */
+  --color-surface: #ffffff;
+  --color-paper: #ffffff;
+}
+
+/*
+ * ธีมมืด: เปลี่ยนค่าสีของ Tailwind ทั้งชุดผ่าน CSS variable (ไม่ต้องแก้ทุก component)
+ * slate กลับด้าน (พื้นเข้ม ตัวอักษรสว่าง), สีอ่อนที่ใช้เป็นพื้น → โทนเข้ม, สีเข้มที่ใช้เป็นตัวอักษร → โทนสว่าง
+ * ใช้เฉพาะหน้าจอ — ตอนพิมพ์เป็นสีปกติเสมอ
+ */
+@media screen {
+  html.dark {
+    color-scheme: dark;
+    --color-surface: #1c1316;
+    --color-slate-50: #120b0d;
+    --color-slate-100: #22181b;
+    --color-slate-200: #34272b;
+    --color-slate-300: #4a3a3e;
+    --color-slate-400: #85757a;
+    --color-slate-500: #a8999d;
+    --color-slate-600: #c6b9bc;
+    --color-slate-700: #ddd2d4;
+    --color-slate-800: #eee6e8;
+    --color-slate-900: #f8f3f4;
+
+    --color-brand-50: #2c0f15;
+    --color-brand-100: #3d131c;
+    --color-brand-200: #5e1a28;
+    --color-brand-300: #8c2a3d;
+    --color-brand-500: #ef5a72;
+    --color-brand-600: #f0677e;
+    --color-brand-700: #f37f92;
+    --color-brand-800: #f7a3b0;
+    --color-brand-900: #fbd2d9;
+
+    --color-red-50: #2d1214;
+    --color-red-100: #3f1619;
+    --color-red-200: #602026;
+    --color-red-700: #fb8a8a;
+    --color-emerald-50: #0e231a;
+    --color-emerald-100: #123222;
+    --color-emerald-200: #1c4d35;
+    --color-emerald-700: #6ee7b7;
+    --color-emerald-800: #a7f3d0;
+    --color-amber-50: #271d0b;
+    --color-amber-100: #382a0e;
+    --color-amber-200: #5a4313;
+    --color-amber-700: #fbbf24;
+    --color-amber-800: #fcd34d;
+    --color-sky-100: #0e2636;
+    --color-sky-200: #174260;
+    --color-sky-800: #a5dcf8;
+    --color-indigo-100: #1a1b3d;
+    --color-indigo-200: #2e3170;
+    --color-indigo-800: #c3c8fc;
+    --color-purple-100: #2a1538;
+    --color-purple-200: #4a2563;
+    --color-purple-800: #e2c4fb;
+    --color-teal-100: #0d2a28;
+    --color-teal-200: #164742;
+    --color-teal-800: #9eece0;
+  }
+  /* ปุ่มหลักยังเป็นแดงเลือดหมูเข้ม ตัวอักษรขาว */
+  html.dark .btn-primary {
+    background-color: #a3122b;
+  }
+  html.dark .btn-primary:hover {
+    background-color: #bd1d38;
+  }
 }
 
 @layer base {
@@ -29,6 +102,11 @@
   }
 }
 
+/* แถบหัวหน้าแรก: ไล่สีแดงเลือดหมูคงที่ทั้ง 2 ธีม */
+@utility bg-hero {
+  background-image: linear-gradient(135deg, #8f0a20, #4c0112);
+}
+
 @utility btn {
   @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition
     focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 disabled:cursor-not-allowed disabled:opacity-50;
@@ -36,13 +114,13 @@
 
 @layer components {
   .card {
-    @apply rounded-2xl border border-slate-200 bg-white shadow-sm;
+    @apply rounded-2xl border border-slate-200 bg-surface shadow-sm;
   }
   .btn-primary {
     @apply btn bg-brand-700 text-white hover:bg-brand-800;
   }
   .btn-secondary {
-    @apply btn border border-slate-300 bg-white text-slate-700 hover:bg-slate-50;
+    @apply btn border border-slate-300 bg-surface text-slate-700 hover:bg-slate-50;
   }
   .btn-danger {
     @apply btn bg-red-600 text-white hover:bg-red-700;
@@ -57,7 +135,7 @@
     @apply mb-1.5 block text-sm font-medium text-slate-700;
   }
   .input {
-    @apply block w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-[15px] text-slate-900 placeholder:text-slate-400
+    @apply block w-full rounded-xl border border-slate-300 bg-surface px-3.5 py-2.5 text-[15px] text-slate-900 placeholder:text-slate-400
       focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 focus:outline-none disabled:bg-slate-100;
   }
   .input-error {
@@ -67,7 +145,7 @@
     @apply mt-1 text-sm text-red-600;
   }
   .choice {
-    @apply flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-[15px] transition
+    @apply flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 bg-surface px-3.5 py-3 text-[15px] transition
       hover:border-brand-500 has-[:checked]:border-brand-600 has-[:checked]:bg-brand-50;
   }
   .choice input {

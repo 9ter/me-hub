@@ -174,6 +174,16 @@ async function remove() {
     alert((e as Error).message)
   }
 }
+async function purge() {
+  if (!confirm(`ลบถาวร ${t.value?.ticket_no}?\n\nข้อมูล รูปแนบ ลายเซ็น และประวัติจะถูกลบทั้งหมด กู้คืนไม่ได้`)) return
+  if (prompt('พิมพ์คำว่า ลบถาวร เพื่อยืนยัน') !== 'ลบถาวร') return
+  try {
+    await api.post('/admin/tickets/bulk/purge', { ids: [props.id] })
+    router.replace({ path: '/admin/tickets', query: { deleted: '1' } })
+  } catch (e) {
+    alert((e as Error).message)
+  }
+}
 async function restore() {
   try {
     fill(await api.post<Ticket>(`/admin/tickets/${props.id}/restore`))
@@ -200,6 +210,7 @@ async function restore() {
         <button class="btn-primary" @click="openPrint">🖨 พิมพ์ FM-ME-005</button>
         <button v-if="!isDeleted" class="btn-secondary text-red-600" @click="remove">ลบ</button>
         <button v-else class="btn-secondary" @click="restore">กู้คืน</button>
+        <button v-if="isDeleted" class="btn-secondary text-red-600" @click="purge">ลบถาวร</button>
       </div>
     </div>
     <div v-if="isDeleted" class="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">ใบแจ้งซ่อมนี้ถูกลบแล้ว — กดกู้คืนก่อนแก้ไข</div>

@@ -16,10 +16,10 @@ const router = createRouter({
       name: 'ticket-print',
       component: () => import('./views/admin/TicketPrint.vue'),
       props: (r) => ({ id: Number(r.params.id) }),
-      meta: { admin: true },
+      meta: { admin: true, paper: true },
     },
-    { path: '/admin/print/blank', name: 'blank-print', component: () => import('./views/admin/TicketPrint.vue'), meta: { admin: true } },
-    { path: '/admin/machines/qr', name: 'machine-qr', component: () => import('./views/admin/MachineQr.vue'), meta: { admin: true } },
+    { path: '/admin/print/blank', name: 'blank-print', component: () => import('./views/admin/TicketPrint.vue'), meta: { admin: true, paper: true } },
+    { path: '/admin/machines/qr', name: 'machine-qr', component: () => import('./views/admin/MachineQr.vue'), meta: { admin: true, paper: true } },
     {
       path: '/admin',
       component: () => import('./views/admin/AdminLayout.vue'),
