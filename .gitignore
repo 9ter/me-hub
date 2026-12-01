@@ -1,0 +1,21 @@
+# Local config / secrets
+api/config.php
+api/vendor/
+admin.txt
+.env
+
+# Uploads (รูปแนบใบแจ้งซ่อม)
+storage/uploads/*
+!storage/uploads/.gitkeep
+
+# Frontend build
+web/node_modules/
+web/dist/
+
+# Private data — do not publish
+MEMORY.md
+FM-ME-005 ใบแจ้งซ่อม.pdf
+FM-ME-005 ใบแจ้งซ่อม.xls
+
+.DS_Store
+*.log

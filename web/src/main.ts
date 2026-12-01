@@ -1,0 +1,19 @@
+import { createApp } from 'vue'
+import App from './App.vue'
+import router from './router'
+import { setUnauthorizedHandler } from './api'
+import { auth, loadMeta } from './store'
+import './style.css'
+
+// session หมดอายุระหว่างใช้งานหน้า admin → กลับไปหน้า login
+setUnauthorizedHandler(() => {
+  auth.admin = null
+  auth.checked = true
+  const current = router.currentRoute.value
+  if (current.matched.some((r) => r.meta.admin)) {
+    router.replace({ name: 'login', query: { next: current.fullPath } })
+  }
+})
+
+loadMeta().catch(() => {})
+createApp(App).use(router).mount('#app')
