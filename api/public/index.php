@@ -69,7 +69,7 @@ $r->delete('/admin/tickets/{id}', fn(int $id) => ticket_delete($id, require_admi
 $r->post('/admin/tickets/{id}/restore', fn(int $id) => ticket_restore($id, require_admin()));
 $r->get('/admin/tickets/{id}/photo', function (int $id) { require_admin(); ticket_photo($id); });
 $r->post('/admin/tickets/{id}/sign/{role}/request', fn(int $id, string $role) => sign_request($id, $role, request_body(), require_admin()));
-$r->post('/admin/tickets/{id}/sign/{role}/self', fn(int $id, string $role) => sign_self($id, $role, require_admin()));
+$r->post('/admin/tickets/{id}/sign/{role}/self', fn(int $id, string $role) => sign_self($id, $role, request_body(), require_admin()));
 $r->delete('/admin/tickets/{id}/sign/{role}', fn(int $id, string $role) => sign_clear($id, $role, require_admin()));
 $r->post('/admin/sign-requests/{id}/resend', fn(int $id) => sign_resend($id, require_admin()));
 $r->post('/admin/sign-requests/{id}/cancel', fn(int $id) => sign_cancel($id, require_admin()));

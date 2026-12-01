@@ -33,6 +33,7 @@ echo "สร้างฐานข้อมูล $db และผู้ใช้
 
 mysql "$db" < "$root/sql/01_schema.sql"
 echo 'import 01_schema.sql แล้ว'
+sudo -u erp php "$root/api/bin/migrate.php"
 
 install -d -o erp -g www-data -m 2775 "$root/storage/uploads"
 

@@ -4,6 +4,7 @@ import { useRoute } from 'vue-router'
 import { api, type Ticket } from '@/api'
 import { loadMeta, meta } from '@/store'
 import FormPrint from '@/components/FormPrint.vue'
+import { trimSignature } from '@/signature'
 
 const props = defineProps<{ id?: number }>()
 const route = useRoute()
@@ -15,7 +16,14 @@ const print = () => window.print()
 onMounted(async () => {
   try {
     await loadMeta()
-    if (props.id) ticket.value = await api.get<Ticket>(`/admin/tickets/${props.id}`)
+    if (props.id) {
+      const t = await api.get<Ticket>(`/admin/tickets/${props.id}`)
+      // ตัดขอบว่างรอบลายเซ็นก่อนแสดง ลายเซ็นจะเต็มช่องและพิมพ์ออกมาชัด
+      await Promise.all(Object.values(t.signoffs).map(async (s) => {
+        if (s?.signature) s.signature = await trimSignature(s.signature)
+      }))
+      ticket.value = t
+    }
     document.title = ticket.value ? `${ticket.value.ticket_no} — FM-ME-005` : 'FM-ME-005 ใบแจ้งซ่อม (ฟอร์มเปล่า)'
     ready.value = true
     if (route.query.auto) {

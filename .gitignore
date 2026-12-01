@@ -19,3 +19,4 @@ FM-ME-005 ใบแจ้งซ่อม.xls
 
 .DS_Store
 *.log
+api/config.php.bak-*

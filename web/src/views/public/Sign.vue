@@ -162,7 +162,7 @@ async function submit() {
         <label class="choice items-center"><input v-model="form.use_saved_signature" type="radio" :value="false" />วาดลายเซ็นใหม่</label>
       </div>
       <template v-if="!form.use_saved_signature">
-        <SignaturePad v-model="form.signature_data" />
+        <SignaturePad v-model="form.signature_data" class="max-w-xl" />
         <p v-if="errors.signature_data" class="field-error">{{ errors.signature_data }}</p>
         <label class="flex items-center gap-2 text-sm"><input v-model="form.remember_signature" type="checkbox" class="size-4 accent-brand-700" />จำลายเซ็นนี้ไว้ใช้ครั้งต่อไป</label>
       </template>

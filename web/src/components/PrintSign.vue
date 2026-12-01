@@ -36,17 +36,17 @@ const at = computed(() => formParts(props.signoff?.at))
   text-align: center;
 }
 .sign-img {
-  height: 24px;
-  width: 150px;
+  height: 30px;
+  width: 170px;
   display: flex;
   align-items: flex-end;
   justify-content: center;
 }
 .sign-img img {
-  max-height: 34px;
-  max-width: 150px;
+  max-height: 42px;
+  max-width: 170px;
   object-fit: contain;
-  margin-bottom: -10px;
+  margin-bottom: -5px;
 }
 .sign-line {
   width: 170px;

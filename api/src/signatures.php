@@ -4,7 +4,7 @@ declare(strict_types=1);
 /**
  * ลงนามในช่องของแบบฟอร์ม FM-ME-005
  * - ขอลายเซ็นทางอีเมล: เลือกพนักงาน → ส่งลิงก์ (ใช้ได้ครั้งเดียว 7 วัน) → พนักงานเปิดลิงก์ วาด/ใช้ลายเซ็นเดิม แล้วยืนยัน
- * - ลงนามโดยฉัน: admin ใช้ลายเซ็นของบัญชีตัวเอง
+ * - เซ็นที่หน้านี้: admin วาดลายเซ็น / ใช้ลายเซ็นของบัญชีตัวเอง (เก็บสำเนาใน sign_requests)
  * signoffs[role] = {name, at, request_id?, employee_id?, admin_id?}
  */
 
@@ -94,7 +94,7 @@ function sign_attach_images(array $signoffs, ?string $requesterSignature): array
         if (!is_array($s)) continue;
         if (!empty($s['request_id'])) {
             $s['signature'] = $fromRequests[(int)$s['request_id']]['signature_data'] ?? null;
-            $s['method'] = 'email';
+            $s['method'] = empty($s['admin_id']) ? 'email' : 'admin';
         } elseif (!empty($s['admin_id'])) {
             $s['signature'] = $fromAdmins[(int)$s['admin_id']]['signature_data'] ?? null;
             $s['method'] = 'admin';
@@ -207,17 +207,50 @@ function sign_send(int $requestId, array $admin): void
         : "ส่งอีเมลขอลายเซ็น {$label} ถึง {$r['signer_name']} ไม่สำเร็จ");
 }
 
-function sign_self(int $ticketId, string $role, array $admin): array
+/**
+ * admin เซ็นเองที่หน้าใบแจ้งซ่อม: วาดลายเซ็นใหม่ หรือใช้ลายเซ็นของบัญชีตัวเอง
+ * เก็บสำเนาลายเซ็นไว้ใน sign_requests (status signed, ไม่มี token) — เปลี่ยนลายเซ็นในโปรไฟล์ภายหลังไม่กระทบเอกสาร
+ */
+function sign_self(int $ticketId, string $role, array $body, array $admin): array
 {
     sign_role($role);
     if ($role === 'requester') fail('ช่องผู้แจ้งต้องให้ผู้แจ้งลงนามเอง', 422);
-    $t = ticket_row($ticketId, false);
-    if (sign_has_signoff($t, $role)) fail('ช่องนี้ลงนามแล้ว — กด “ล้าง” ก่อน', 409);
-    sign_cancel_pending($ticketId, $role);
-    $signoffs = decode_signoffs($t['signoffs']);
-    $signoffs[$role] = ['name' => $admin['display_name'], 'at' => now(), 'admin_id' => $admin['id']];
-    sign_save_signoffs($ticketId, $signoffs);
-    add_log($ticketId, $admin['id'], null, null, 'ลงนาม ' . SIGNOFF_ROLES[$role] . ' (ลงนามโดยผู้ดูแล)');
+    $in = new Input($body);
+    $useAccount = $in->bool('use_account_signature');
+    $drawn = $useAccount ? null : validate_signature($in, 'signature_data', true, 'ลายเซ็น');
+    $saveToProfile = $in->bool('save_to_profile');
+    $in->check();
+
+    $pdo = db();
+    $pdo->beginTransaction();
+    try {
+        $stmt = $pdo->prepare('SELECT * FROM tickets WHERE id = ? AND deleted_at IS NULL FOR UPDATE');
+        $stmt->execute([$ticketId]);
+        $t = $stmt->fetch() ?: fail('ไม่พบใบแจ้งซ่อม', 404);
+        if (sign_has_signoff($t, $role)) fail('ช่องนี้ลงนามแล้ว — กด “ล้าง” ก่อน', 409);
+
+        $stmt = $pdo->prepare('SELECT display_name, position, signature_data FROM admins WHERE id = ?');
+        $stmt->execute([$admin['id']]);
+        $me = $stmt->fetch();
+        $signature = $drawn ?? ($me['signature_data'] ?: fail('บัญชีของคุณยังไม่มีลายเซ็น กรุณาวาดลายเซ็น', 422, ['signature_data' => 'กรุณาวาดลายเซ็น']));
+
+        sign_cancel_pending($ticketId, $role);
+        $pdo->prepare("INSERT INTO sign_requests (ticket_id, role, signer_name, signer_email, signer_position, status, requested_by, signature_data, signed_at, signed_ip)
+            VALUES (?, ?, ?, '', ?, 'signed', ?, ?, NOW(), ?)")
+            ->execute([$ticketId, $role, $me['display_name'], $me['position'], $admin['id'], $signature, client_ip()]);
+        $requestId = (int)$pdo->lastInsertId();
+        if ($saveToProfile && $drawn !== null) {
+            $pdo->prepare('UPDATE admins SET signature_data = ? WHERE id = ?')->execute([$drawn, $admin['id']]);
+        }
+        $signoffs = decode_signoffs($t['signoffs']);
+        $signoffs[$role] = ['name' => $me['display_name'], 'at' => now(), 'request_id' => $requestId, 'admin_id' => $admin['id']];
+        sign_save_signoffs($ticketId, $signoffs);
+        add_log($ticketId, $admin['id'], null, null, 'ลงนาม ' . SIGNOFF_ROLES[$role] . ' (เซ็นที่หน้าเว็บ)');
+        $pdo->commit();
+    } catch (Throwable $e) {
+        $pdo->rollBack();
+        throw $e;
+    }
     return ticket_admin($ticketId);
 }
 
