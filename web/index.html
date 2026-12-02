@@ -8,11 +8,14 @@
     <link rel="apple-touch-icon" href="/src/assets/mehub-icon.png" />
     <script>
       // ใส่ธีมมืดก่อนแอปโหลด (กันจอกระพริบ) — ค่าเดียวกับ src/theme.ts
-      try {
-        var t = localStorage.getItem('mehub.theme')
-        var print = /\/(print|machines\/qr)/.test(location.pathname)
-        if (!print && (t === 'dark' || (t !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches))) document.documentElement.classList.add('dark')
-      } catch (e) {}
+      // ห่อใน IIFE: ห้ามประกาศตัวแปร global (เคยตั้งชื่อ print แล้วทับ window.print จนพิมพ์ไม่ได้)
+      ;(function () {
+        try {
+          var t = localStorage.getItem('mehub.theme')
+          var paper = /\/(print|machines\/qr)/.test(location.pathname)
+          if (!paper && (t === 'dark' || (t !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches))) document.documentElement.classList.add('dark')
+        } catch (e) {}
+      })()
     </script>
     <title>Me Hub — แจ้งซ่อม</title>
   </head>
